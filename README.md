@@ -1,1 +1,0 @@
-# 67skibidirizz.github.io
