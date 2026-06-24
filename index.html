@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+  <script src="https://unpkg.com/ml5@0.7.1/dist/ml5.min.js"></script>
+</head>
+<body>
+  <script>
+    let video;
+    let poseNet;
+    let poses = [];
+    let score = 0;
+    let timer = 30;
+    let state = 0; // 0: Right up/Left down, 1: Left up/Right down
+    let gameActive = true;
+
+    function setup() {
+      createCanvas(640, 480);
+      video = createCapture(VIDEO);
+      video.hide();
+      poseNet = ml5.poseNet(video, () => console.log('Model Loaded'));
+      poseNet.on('pose', (results) => { poses = results; });
+      setInterval(() => { if(timer > 0) timer--; else gameActive = false; }, 1000);
+    }
+
+    function draw() {
+      image(video, 0, 0);
+      if (!gameActive) {
+        fill(255); textSize(32); text("Game Over! Score: " + score, 150, 240);
+        return;
+      }
+      
+      if (poses.length > 0) {
+        let rightWrist = poses.pose.rightWrist.y;
+        let leftWrist = poses.pose.leftWrist.y;
+        let nose = poses.pose.nose.y;
+
+        // Check for state 0 (Right hand up, left hand down)
+        if (state === 0 && rightWrist < nose && leftWrist > nose) {
+          state = 1;
+        } 
+        // Check for state 1 (Left hand up, right hand down)
+        else if (state === 1 && leftWrist < nose && rightWrist > nose) {
+          score++;
+          state = 0;
+        }
+      }
+
+      fill(255, 0, 0); textSize(24);
+      text("Score: " + score, 10, 30);
+      text("Time: " + timer, 10, 60);
+    }
+  </script>
+</body>
+</html>
